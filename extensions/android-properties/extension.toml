@@ -8,5 +8,5 @@ repository = "https://github.com/JaskiratAnand/zed-aosp"
 
 [grammars.android_prop]
 repository = "https://github.com/JaskiratAnand/zed-aosp"
-rev = "c5e954bdc1b166ff104f2047d2d95f3b4c92200b"
+rev = "deeb23a4d7438b2e8b63fafd4f682dabd2960b11"
 path = "tree-sitter/android-prop"
