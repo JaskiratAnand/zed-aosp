@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "android_init",
+      "camelcase": "AndroidInit",
+      "title": "Android Init",
+      "scope": "source.android_init",
+      "file-types": ["rc"],
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Android init language (.rc) grammar for tree-sitter"
+  }
+}

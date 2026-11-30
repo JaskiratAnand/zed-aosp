@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "android_prop",
+      "camelcase": "AndroidProp",
+      "title": "Android Properties",
+      "scope": "source.android_prop",
+      "file-types": ["prop"],
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "Android system property file (.prop) grammar for tree-sitter"
+  }
+}

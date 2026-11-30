@@ -1,0 +1,40 @@
+================================================================================
+Properties and comments
+================================================================================
+
+# begin build properties
+ro.build.id=AP2A.240805.005
+ro.build.description = sdk_phone64 14 #not-a-comment
+persist.sys.usb.config?=adb
+ro.empty=
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (comment)
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value))
+  (property
+    (key)))
+
+================================================================================
+Imports without trailing newline
+================================================================================
+
+import /vendor/build.prop
+ro.sf.lcd_density=420
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_statement
+    (path))
+  (property
+    (key)
+    (value)))

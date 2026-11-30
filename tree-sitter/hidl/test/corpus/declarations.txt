@@ -1,0 +1,278 @@
+================================================================================
+Package and imports
+================================================================================
+
+package android.hardware.light@2.0;
+
+import android.hidl.base@1.0;
+import android.hardware.graphics.common@1.0::PixelFormat;
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (package_declaration
+    (package_name
+      (identifier)
+      (identifier)
+      (identifier))
+    (version))
+  (import_declaration
+    (fq_name
+      (package_name
+        (identifier)
+        (identifier)
+        (identifier))
+      (version)))
+  (import_declaration
+    (fq_name
+      (package_name
+        (identifier)
+        (identifier)
+        (identifier)
+        (identifier))
+      (version)
+      (type_path
+        (identifier)))))
+
+================================================================================
+Interface with methods
+================================================================================
+
+interface ILight extends @1.0::ILight {
+    /** Sets a light. */
+    setLight(Type type, LightState state) generates (Status status);
+    getSupportedTypes() generates (vec<Type> types);
+    oneway notify(int32_t x, IFoo.Bar bar);
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (interface_declaration
+    (identifier)
+    (fq_name
+      (version)
+      (type_path
+        (identifier)))
+    (interface_body
+      (comment)
+      (method_declaration
+        (identifier)
+        (parameter_list
+          (parameter
+            (type_path
+              (identifier))
+            (identifier))
+          (parameter
+            (type_path
+              (identifier))
+            (identifier)))
+        (parameter_list
+          (parameter
+            (type_path
+              (identifier))
+            (identifier))))
+      (method_declaration
+        (identifier)
+        (parameter_list)
+        (parameter_list
+          (parameter
+            (template_type
+              (template_name)
+              (type_path
+                (identifier)))
+            (identifier))))
+      (method_declaration
+        (identifier)
+        (parameter_list
+          (parameter
+            (primitive_type)
+            (identifier))
+          (parameter
+            (type_path
+              (identifier)
+              (identifier))
+            (identifier)))))))
+
+================================================================================
+Struct, union and safe_union
+================================================================================
+
+struct LightState {
+    uint32_t color;
+    Flash flashMode;
+    uint8_t[16] uuid;
+    vec<vec<uint8_t>> blobs;
+    android.hardware.foo@1.0::IBar bar;
+    struct Inner {
+        bool enabled;
+    } inner;
+};
+
+union U {
+    int32_t a;
+    float b;
+};
+
+safe_union S {
+    Monostate noinit;
+    string name;
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (struct_declaration
+    (identifier)
+    (field_list
+      (field_declaration
+        (primitive_type)
+        (identifier))
+      (field_declaration
+        (type_path
+          (identifier))
+        (identifier))
+      (field_declaration
+        (array_type
+          (primitive_type)
+          (number_literal))
+        (identifier))
+      (field_declaration
+        (template_type
+          (template_name)
+          (template_type
+            (template_name)
+            (primitive_type)))
+        (identifier))
+      (field_declaration
+        (fq_name
+          (package_name
+            (identifier)
+            (identifier)
+            (identifier))
+          (version)
+          (type_path
+            (identifier)))
+        (identifier))
+      (struct_declaration
+        (identifier)
+        (field_list
+          (field_declaration
+            (primitive_type)
+            (identifier)))
+        (identifier))))
+  (union_declaration
+    (identifier)
+    (field_list
+      (field_declaration
+        (primitive_type)
+        (identifier))
+      (field_declaration
+        (primitive_type)
+        (identifier))))
+  (safe_union_declaration
+    (identifier)
+    (field_list
+      (field_declaration
+        (type_path
+          (identifier))
+        (identifier))
+      (field_declaration
+        (primitive_type)
+        (identifier)))))
+
+================================================================================
+Enums, typedefs and annotations
+================================================================================
+
+@export(name="", value_prefix="HAL_PIXEL_FORMAT_")
+enum PixelFormat : int32_t {
+    RGBA_8888 = 0x1,
+    RGBX_8888 = 1 << 1,
+    BGRA = RGBA_8888 | Status:UNKNOWN,
+    TERNARY = 1 ? 2 : -3,
+    COUNT = PixelFormat#len,
+};
+
+typedef bitfield<Usage> UsageBits;
+
+interface IFoo {
+    @entry
+    @callflow(next={"close", "write"})
+    open(string path) generates (bool ok);
+};
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (enum_declaration
+    (annotation
+      (identifier)
+      (annotation_arguments
+        (annotation_argument
+          (identifier)
+          (string_literal))
+        (annotation_argument
+          (identifier)
+          (string_literal))))
+    (identifier)
+    (primitive_type)
+    (enumerator_list
+      (enumerator
+        (identifier)
+        (number_literal))
+      (enumerator
+        (identifier)
+        (binary_expression
+          (number_literal)
+          (number_literal)))
+      (enumerator
+        (identifier)
+        (binary_expression
+          (identifier)
+          (enum_value
+            (type_path
+              (identifier))
+            (identifier))))
+      (enumerator
+        (identifier)
+        (conditional_expression
+          (number_literal)
+          (number_literal)
+          (unary_expression
+            (number_literal))))
+      (enumerator
+        (identifier)
+        (enum_tag
+          (type_path
+            (identifier))
+          (tag)))))
+  (typedef_declaration
+    (template_type
+      (template_name)
+      (type_path
+        (identifier)))
+    (identifier))
+  (interface_declaration
+    (identifier)
+    (interface_body
+      (method_declaration
+        (annotation
+          (identifier))
+        (annotation
+          (identifier)
+          (annotation_arguments
+            (annotation_argument
+              (identifier)
+              (annotation_array
+                (string_literal)
+                (string_literal)))))
+        (identifier)
+        (parameter_list
+          (parameter
+            (primitive_type)
+            (identifier)))
+        (parameter_list
+          (parameter
+            (primitive_type)
+            (identifier)))))))

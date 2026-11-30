@@ -1,0 +1,163 @@
+================================================================================
+Import and actions
+================================================================================
+
+import /init.${ro.hardware}.rc
+
+# Comment
+on early-init
+    write /proc/sys/kernel/sysrq 0
+    start ueventd
+
+on property:sys.boot_completed=1 && property:ro.debuggable=*
+    setprop sys.foo "a ${ro.x:-def} b\n"
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_statement
+    (argument
+      (word)
+      (expansion
+        (property_name))
+      (word)))
+  (comment)
+  (action
+    (trigger_list
+      (event_trigger))
+    (command
+      (command_name)
+      (argument
+        (word))
+      (argument
+        (word)))
+    (command
+      (command_name)
+      (argument
+        (word))))
+  (action
+    (trigger_list
+      (property_trigger
+        (property_name)
+        (property_value))
+      (property_trigger
+        (property_name)
+        (property_value)))
+    (command
+      (command_name)
+      (argument
+        (word))
+      (argument
+        (string
+          (expansion
+            (property_name)
+            (default_value))
+          (escape_sequence))))))
+
+================================================================================
+Service with options
+================================================================================
+
+service zygote /system/bin/app_process64 -Xzygote /system/bin --zygote \
+        --start-system-server
+    class main
+    priority -20
+    user root
+    socket zygote stream 660 root system
+    onrestart write /sys/power/state on
+    onrestart restart service
+    seclabel u:r:zygote:s0
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (service
+    (argument
+      (word))
+    (argument
+      (word))
+    (argument
+      (word))
+    (argument
+      (word))
+    (argument
+      (word))
+    (line_continuation)
+    (argument
+      (word))
+    (option
+      (option_name)
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word))
+      (argument
+        (word))
+      (argument
+        (word))
+      (argument
+        (word))
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word))
+      (argument
+        (word))
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word))
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word)))))
+
+================================================================================
+ueventd.rc
+================================================================================
+
+firmware_directories /etc/firmware/ /odm/firmware/
+subsystem adf
+    devname uevent_devname
+
+/dev/null 0666 root root
+--------------------------------------------------------------------------------
+
+(source_file
+  (command
+    (command_name)
+    (argument
+      (word))
+    (argument
+      (word)))
+  (subsystem
+    (argument
+      (word))
+    (option
+      (option_name)
+      (argument
+        (word)))
+    (option
+      (option_name)
+      (argument
+        (word))
+      (argument
+        (word))
+      (argument
+        (word)))))

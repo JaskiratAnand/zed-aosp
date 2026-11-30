@@ -1,0 +1,17 @@
+{
+  "grammars": [
+    {
+      "name": "hidl",
+      "camelcase": "Hidl",
+      "title": "HIDL",
+      "scope": "source.hidl",
+      "file-types": ["hal"],
+      "highlights": "queries/highlights.scm"
+    }
+  ],
+  "metadata": {
+    "version": "0.1.0",
+    "license": "MIT",
+    "description": "HIDL (HAL Interface Definition Language) grammar for tree-sitter"
+  }
+}

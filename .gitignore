@@ -1,0 +1,10 @@
+node_modules/
+# Zed clones and compiles grammars here when installing a dev extension.
+extensions/*/grammars/
+*.wasm
+# tree-sitter CLI build artifacts
+tree-sitter/*/build/
+tree-sitter/*/*.dylib
+tree-sitter/*/*.so
+tree-sitter/*/log.html
+.DS_Store
