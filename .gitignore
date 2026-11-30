@@ -1,4 +1,3 @@
-node_modules/
 # Zed clones and compiles grammars here when installing a dev extension.
 extensions/*/grammars/
 *.wasm

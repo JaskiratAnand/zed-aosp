@@ -1,0 +1,31 @@
+/*
+ * Example HIDL interface.
+ */
+
+package android.hardware.light@2.1;
+
+import android.hardware.light@2.0::ILight;
+import android.hidl.base@1.0;
+
+/**
+ * The light HAL, version 2.1.
+ */
+interface ILight extends @2.0::ILight {
+    /**
+     * Set the provided lights to the provided values.
+     *
+     * @param type logical light to set
+     * @param state describes what the light should look like.
+     * @return status result of applying state transformation.
+     */
+    setLight(Type type, LightState state) generates (Status status);
+
+    getSupportedTypes() generates (vec<Type> types);
+
+    @entry
+    @callflow(next={"setLight"})
+    oneway notifyBrightness(uint32_t level, bitfield<Flash> flags);
+
+    getCapabilities()
+        generates (Status status, android.hardware.light@2.0::LightState[2] states);
+};

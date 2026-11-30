@@ -80,7 +80,24 @@
       "type": "SEQ",
       "members": [
         {
-          "type": "STRING",
+          "type": "ALIAS",
+          "content": {
+            "type": "TOKEN",
+            "content": {
+              "type": "SEQ",
+              "members": [
+                {
+                  "type": "STRING",
+                  "value": "import"
+                },
+                {
+                  "type": "PATTERN",
+                  "value": "[ \\t]+"
+                }
+              ]
+            }
+          },
+          "named": false,
           "value": "import"
         },
         {
@@ -90,12 +107,33 @@
             "type": "SYMBOL",
             "name": "path"
           }
+        },
+        {
+          "type": "CHOICE",
+          "members": [
+            {
+              "type": "FIELD",
+              "name": "filter",
+              "content": {
+                "type": "ALIAS",
+                "content": {
+                  "type": "SYMBOL",
+                  "name": "path"
+                },
+                "named": true,
+                "value": "filter"
+              }
+            },
+            {
+              "type": "BLANK"
+            }
+          ]
         }
       ]
     },
     "path": {
       "type": "PATTERN",
-      "value": "[^\\s]+"
+      "value": "\\S+"
     },
     "property": {
       "type": "SEQ",

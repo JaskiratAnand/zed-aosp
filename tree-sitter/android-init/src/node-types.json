@@ -143,6 +143,32 @@
     }
   },
   {
+    "type": "permission",
+    "named": true,
+    "fields": {
+      "argument": {
+        "multiple": true,
+        "required": false,
+        "types": [
+          {
+            "type": "argument",
+            "named": true
+          }
+        ]
+      },
+      "path": {
+        "multiple": false,
+        "required": true,
+        "types": [
+          {
+            "type": "path",
+            "named": true
+          }
+        ]
+      }
+    }
+  },
+  {
     "type": "property_trigger",
     "named": true,
     "fields": {
@@ -166,6 +192,21 @@
           }
         ]
       }
+    }
+  },
+  {
+    "type": "property_value",
+    "named": true,
+    "fields": {},
+    "children": {
+      "multiple": true,
+      "required": false,
+      "types": [
+        {
+          "type": "string",
+          "named": true
+        }
+      ]
     }
   },
   {
@@ -236,6 +277,10 @@
           "named": true
         },
         {
+          "type": "permission",
+          "named": true
+        },
+        {
           "type": "service",
           "named": true
         },
@@ -254,10 +299,6 @@
       "multiple": true,
       "required": false,
       "types": [
-        {
-          "type": "escape_sequence",
-          "named": true
-        },
         {
           "type": "expansion",
           "named": true
@@ -306,6 +347,10 @@
         {
           "type": "property_trigger",
           "named": true
+        },
+        {
+          "type": "string",
+          "named": true
         }
       ]
     }
@@ -344,8 +389,8 @@
     "named": true
   },
   {
-    "type": "escape_sequence",
-    "named": true
+    "type": "driver",
+    "named": false
   },
   {
     "type": "event_trigger",
@@ -369,15 +414,15 @@
     "named": true
   },
   {
+    "type": "path",
+    "named": true
+  },
+  {
     "type": "property:",
     "named": false
   },
   {
     "type": "property_name",
-    "named": true
-  },
-  {
-    "type": "property_value",
     "named": true
   },
   {

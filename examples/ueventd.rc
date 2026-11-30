@@ -1,0 +1,10 @@
+firmware_directories /etc/firmware/ /odm/firmware/ /vendor/firmware/
+uevent_socket_rcvbuf_size 16M
+
+subsystem graphics
+    devname uevent_devpath
+    dirname /dev/graphics
+
+/dev/null                 0666   root       root
+/dev/binder               0666   root       root
+/sys/devices/virtual/input/input*   enable      0660  root   input

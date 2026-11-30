@@ -1,0 +1,26 @@
+# Example init script.
+import /init.environ.rc
+import /vendor/etc/init/hw/init.${ro.hardware}.rc
+
+on early-init
+    # Disable sysrq from keyboard
+    write /proc/sys/kernel/sysrq 0
+    mkdir /dev/example 0770 system system
+    start ueventd
+
+on property:sys.boot_completed=1 && property:ro.debuggable=1
+    setprop persist.example.enabled true
+    setprop example.greeting "hello ${ro.product.name:-device}"
+
+service example /vendor/bin/hw/android.hardware.example-service \
+        --verbose --threads=4
+    class hal
+    user system
+    group system graphics
+    capabilities SYS_NICE
+    socket example stream 0660 system system
+    onrestart restart surfaceflinger
+    seclabel u:r:hal_example_default:s0
+    task_profiles ServiceCapacityLow
+    oneshot
+    disabled

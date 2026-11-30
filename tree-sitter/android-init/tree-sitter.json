@@ -5,8 +5,10 @@
       "camelcase": "AndroidInit",
       "title": "Android Init",
       "scope": "source.android_init",
-      "file-types": ["rc"],
-      "highlights": "queries/highlights.scm"
+      "file-types": [
+        "rc"
+      ],
+      "highlights": "../../extensions/android-init/languages/android-init/highlights.scm"
     }
   ],
   "metadata": {

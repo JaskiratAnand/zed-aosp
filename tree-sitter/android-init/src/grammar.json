@@ -34,6 +34,10 @@
         },
         {
           "type": "SYMBOL",
+          "name": "permission"
+        },
+        {
+          "type": "SYMBOL",
           "name": "command"
         }
       ]
@@ -55,7 +59,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_line_end"
+          "name": "_newline"
         }
       ]
     },
@@ -79,7 +83,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_line_end"
+            "name": "_newline"
           },
           {
             "type": "REPEAT",
@@ -139,6 +143,10 @@
         {
           "type": "SYMBOL",
           "name": "property_trigger"
+        },
+        {
+          "type": "SYMBOL",
+          "name": "string"
         }
       ]
     },
@@ -183,16 +191,8 @@
               "type": "FIELD",
               "name": "value",
               "content": {
-                "type": "ALIAS",
-                "content": {
-                  "type": "IMMEDIATE_TOKEN",
-                  "content": {
-                    "type": "PATTERN",
-                    "value": "\\S+"
-                  }
-                },
-                "named": true,
-                "value": "property_value"
+                "type": "SYMBOL",
+                "name": "property_value"
               }
             },
             {
@@ -201,6 +201,30 @@
           ]
         }
       ]
+    },
+    "property_value": {
+      "type": "REPEAT1",
+      "content": {
+        "type": "CHOICE",
+        "members": [
+          {
+            "type": "IMMEDIATE_TOKEN",
+            "content": {
+              "type": "PATTERN",
+              "value": "([^\\s\"\\\\]|\\\\[^\\r\\n])+"
+            }
+          },
+          {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_immediate_string"
+            },
+            "named": true,
+            "value": "string"
+          }
+        ]
+      }
     },
     "service": {
       "type": "PREC_RIGHT",
@@ -254,7 +278,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_line_end"
+            "name": "_newline"
           },
           {
             "type": "REPEAT",
@@ -286,8 +310,17 @@
         "type": "SEQ",
         "members": [
           {
-            "type": "STRING",
-            "value": "subsystem"
+            "type": "CHOICE",
+            "members": [
+              {
+                "type": "STRING",
+                "value": "subsystem"
+              },
+              {
+                "type": "STRING",
+                "value": "driver"
+              }
+            ]
           },
           {
             "type": "FIELD",
@@ -299,7 +332,7 @@
           },
           {
             "type": "SYMBOL",
-            "name": "_line_end"
+            "name": "_newline"
           },
           {
             "type": "REPEAT",
@@ -322,6 +355,62 @@
             }
           }
         ]
+      }
+    },
+    "permission": {
+      "type": "SEQ",
+      "members": [
+        {
+          "type": "FIELD",
+          "name": "path",
+          "content": {
+            "type": "ALIAS",
+            "content": {
+              "type": "SYMBOL",
+              "name": "_permission_path"
+            },
+            "named": true,
+            "value": "path"
+          }
+        },
+        {
+          "type": "REPEAT",
+          "content": {
+            "type": "FIELD",
+            "name": "argument",
+            "content": {
+              "type": "SYMBOL",
+              "name": "argument"
+            }
+          }
+        },
+        {
+          "type": "SYMBOL",
+          "name": "_newline"
+        }
+      ]
+    },
+    "_permission_path": {
+      "type": "TOKEN",
+      "content": {
+        "type": "PREC",
+        "value": 1,
+        "content": {
+          "type": "SEQ",
+          "members": [
+            {
+              "type": "STRING",
+              "value": "/"
+            },
+            {
+              "type": "REPEAT",
+              "content": {
+                "type": "PATTERN",
+                "value": "[^\\s\"\\\\$]|\\\\[^\\r\\n]|\\$[^{\\s]"
+              }
+            }
+          ]
+        }
       }
     },
     "command": {
@@ -353,7 +442,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_line_end"
+          "name": "_newline"
         }
       ]
     },
@@ -386,7 +475,7 @@
         },
         {
           "type": "SYMBOL",
-          "name": "_line_end"
+          "name": "_newline"
         }
       ]
     },
@@ -650,7 +739,7 @@
                   "value": 1,
                   "content": {
                     "type": "PATTERN",
-                    "value": "[^\"\\\\$\\n]+"
+                    "value": "[^\"$\\n]+"
                   }
                 }
               },
@@ -660,10 +749,6 @@
                   "type": "PATTERN",
                   "value": "\\$[^{\"\\n]?"
                 }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "escape_sequence"
               },
               {
                 "type": "ALIAS",
@@ -708,7 +793,7 @@
                   "value": 1,
                   "content": {
                     "type": "PATTERN",
-                    "value": "[^\"\\\\$\\n]+"
+                    "value": "[^\"$\\n]+"
                   }
                 }
               },
@@ -718,10 +803,6 @@
                   "type": "PATTERN",
                   "value": "\\$[^{\"\\n]?"
                 }
-              },
-              {
-                "type": "SYMBOL",
-                "name": "escape_sequence"
               },
               {
                 "type": "ALIAS",
@@ -743,13 +824,6 @@
           }
         }
       ]
-    },
-    "escape_sequence": {
-      "type": "IMMEDIATE_TOKEN",
-      "content": {
-        "type": "PATTERN",
-        "value": "\\\\[^\\r\\n]"
-      }
     },
     "line_continuation": {
       "type": "TOKEN",
@@ -783,19 +857,6 @@
         ]
       }
     },
-    "_line_end": {
-      "type": "CHOICE",
-      "members": [
-        {
-          "type": "SYMBOL",
-          "name": "_newline"
-        },
-        {
-          "type": "SYMBOL",
-          "name": "_eof"
-        }
-      ]
-    },
     "_newline": {
       "type": "PATTERN",
       "value": "\\n"
@@ -817,16 +878,7 @@
   ],
   "conflicts": [],
   "precedences": [],
-  "externals": [
-    {
-      "type": "SYMBOL",
-      "name": "_eof"
-    },
-    {
-      "type": "SYMBOL",
-      "name": "_error_sentinel"
-    }
-  ],
+  "externals": [],
   "inline": [],
   "supertypes": [],
   "reserved": {}

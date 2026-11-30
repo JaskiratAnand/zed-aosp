@@ -10,7 +10,8 @@ on early-init
     start ueventd
 
 on property:sys.boot_completed=1 && property:ro.debuggable=*
-    setprop sys.foo "a ${ro.x:-def} b\n"
+    setprop sys.foo "a ${ro.x:-def} b"
+    write /a "x\" y
 
 --------------------------------------------------------------------------------
 
@@ -51,8 +52,15 @@ on property:sys.boot_completed=1 && property:ro.debuggable=*
         (string
           (expansion
             (property_name)
-            (default_value))
-          (escape_sequence))))))
+            (default_value)))))
+    (command
+      (command_name)
+      (argument
+        (word))
+      (argument
+        (string))
+      (argument
+        (word)))))
 
 ================================================================================
 Service with options
@@ -133,15 +141,38 @@ ueventd.rc
 ================================================================================
 
 firmware_directories /etc/firmware/ /odm/firmware/
+parallel_restorecon_dir /sys/devices
 subsystem adf
     devname uevent_devname
-
 /dev/null 0666 root root
+driver vfio
+    subsystem_dir vfio
+/sys/devices/virtual/input/input*   enable      0660  root   input
+
 --------------------------------------------------------------------------------
 
 (source_file
   (command
     (command_name)
+    (argument
+      (word))
+    (argument
+      (word)))
+  (command
+    (command_name)
+    (argument
+      (word)))
+  (subsystem
+    (argument
+      (word))
+    (option
+      (option_name)
+      (argument
+        (word))))
+  (permission
+    (path)
+    (argument
+      (word))
     (argument
       (word))
     (argument
@@ -152,12 +183,36 @@ subsystem adf
     (option
       (option_name)
       (argument
-        (word)))
-    (option
-      (option_name)
-      (argument
-        (word))
-      (argument
-        (word))
+        (word))))
+  (permission
+    (path)
+    (argument
+      (word))
+    (argument
+      (word))
+    (argument
+      (word))
+    (argument
+      (word))))
+
+================================================================================
+Quoted triggers
+================================================================================
+
+on property:vendor.test="two words" && "property:a=b c"
+    start foo
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (action
+    (trigger_list
+      (property_trigger
+        (property_name)
+        (property_value
+          (string)))
+      (string))
+    (command
+      (command_name)
       (argument
         (word)))))

@@ -1,0 +1,12 @@
+id = "hidl"
+name = "HIDL"
+description = "Syntax highlighting for Android HIDL (HAL Interface Definition Language) .hal files."
+version = "0.1.0"
+schema_version = 1
+authors = ["JaskiratAnand"]
+repository = "https://github.com/JaskiratAnand/zed-aosp"
+
+[grammars.hidl]
+repository = "https://github.com/JaskiratAnand/zed-aosp"
+rev = "c5e954bdc1b166ff104f2047d2d95f3b4c92200b"
+path = "tree-sitter/hidl"

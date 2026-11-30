@@ -70,10 +70,8 @@ module.exports = grammar({
   word: ($) => $.identifier,
 
   conflicts: ($) => [
-    // `a.b.c` is a package name when followed by `@1.0`, otherwise a type path.
-    [$._package_path, $._type_path],
     // `a ? B : c` (ternary) vs `a ? B:C` (enum value reference).
-    [$._type_path, $._expression],
+    [$._dotted_name, $._expression],
   ],
 
   rules: {
@@ -141,16 +139,23 @@ module.exports = grammar({
 
     _type_declaration: ($) =>
       choice(
-        $.struct_declaration,
-        $.union_declaration,
-        $.safe_union_declaration,
+        $.compound_declaration,
         $.enum_declaration,
         $.typedef_declaration,
       ),
 
-    struct_declaration: ($) => compoundDeclaration($, 'struct'),
-    union_declaration: ($) => compoundDeclaration($, 'union'),
-    safe_union_declaration: ($) => compoundDeclaration($, 'safe_union'),
+    // struct Foo { ... };   union U { ... };   safe_union S { ... };
+    // Declared inside a struct, it may be followed by a field name:
+    //   struct Inner { ... } inner;
+    compound_declaration: ($) =>
+      seq(
+        repeat($.annotation),
+        field('kind', choice('struct', 'union', 'safe_union')),
+        field('name', $.identifier),
+        field('body', $.field_list),
+        optional(field('declarator', $.identifier)),
+        ';',
+      ),
 
     field_list: ($) =>
       seq('{', repeat(choice($.field_declaration, $._type_declaration)), '}'),
@@ -171,7 +176,9 @@ module.exports = grammar({
         field('name', $.identifier),
         optional(seq(':', field('base', $._type))),
         field('body', $.enumerator_list),
-        optional(';'),
+        // Declared inside a struct: enum Mode : int32_t { ... } mode;
+        optional(field('declarator', $.identifier)),
+        ';',
       ),
 
     enumerator_list: ($) => seq('{', commaSepTrailing($.enumerator), '}'),
@@ -219,9 +226,7 @@ module.exports = grammar({
     _type_name: ($) => choice($.type_path, $.fq_name),
 
     // Foo, IFoo.Bar
-    type_path: ($) => $._type_path,
-    _type_path: ($) =>
-      choice($.identifier, seq($._type_path, '.', $.identifier)),
+    type_path: ($) => $._dotted_name,
 
     // android.hardware.foo@1.0::IFoo.Bar, @1.0::IFoo, android.hidl.base@1.0
     fq_name: ($) =>
@@ -235,9 +240,10 @@ module.exports = grammar({
         seq(field('package', $.package_name), field('version', $.version)),
       ),
 
-    package_name: ($) => $._package_path,
-    _package_path: ($) =>
-      choice($.identifier, seq($._package_path, '.', $.identifier)),
+    // `a.b.c` is a package name when followed by `@1.0`, otherwise a type
+    // path; one token of lookahead decides, so both share the same rule.
+    package_name: ($) => $._dotted_name,
+    _dotted_name: ($) => seq($.identifier, repeat(seq('.', $.identifier))),
 
     version: (_) => token(seq('@', /[0-9]+/, '.', /[0-9]+/)),
 
@@ -418,23 +424,5 @@ module.exports = grammar({
       ),
   },
 });
-
-/**
- * struct/union/safe_union declarations. Nested declarations inside a struct
- * may be followed by a field name (`struct Foo { ... } foo;`).
- *
- * @param {GrammarSymbols<string>} $
- * @param {string} keyword
- */
-function compoundDeclaration($, keyword) {
-  return seq(
-    repeat($.annotation),
-    keyword,
-    field('name', $.identifier),
-    field('body', $.field_list),
-    optional(field('declarator', $.identifier)),
-    ';',
-  );
-}
 
 // vim: foldmethod=marker sw=2

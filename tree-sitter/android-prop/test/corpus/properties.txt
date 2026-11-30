@@ -38,3 +38,24 @@ ro.sf.lcd_density=420
   (property
     (key)
     (value)))
+
+================================================================================
+Import filters and import-like keys
+================================================================================
+
+import /vendor/build.prop ro.vendor.*
+import=1
+important.flag=true
+
+--------------------------------------------------------------------------------
+
+(source_file
+  (import_statement
+    (path)
+    (filter))
+  (property
+    (key)
+    (value))
+  (property
+    (key)
+    (value)))

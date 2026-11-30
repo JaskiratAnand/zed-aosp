@@ -5,8 +5,10 @@
       "camelcase": "Hidl",
       "title": "HIDL",
       "scope": "source.hidl",
-      "file-types": ["hal"],
-      "highlights": "queries/highlights.scm"
+      "file-types": [
+        "hal"
+      ],
+      "highlights": "../../extensions/hidl/languages/hidl/highlights.scm"
     }
   ],
   "metadata": {

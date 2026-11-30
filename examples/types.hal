@@ -1,0 +1,34 @@
+package android.hardware.light@2.1;
+
+enum Status : int32_t {
+    SUCCESS,
+    LIGHT_NOT_SUPPORTED,
+    BRIGHTNESS_NOT_SUPPORTED,
+    UNKNOWN,
+};
+
+@export(name="light_flash", value_prefix="LIGHT_FLASH_")
+enum Flash : uint32_t {
+    NONE     = 0,
+    TIMED    = 1 << 0,
+    HARDWARE = 1 << 1,
+    ALL      = TIMED | HARDWARE,
+    COUNT    = Flash#len,
+};
+
+struct LightState {
+    uint32_t color;
+    Flash flashMode;
+    int32_t flashOnMs;
+    int32_t flashOffMs;
+    uint8_t[16] uuid;
+    vec<string> tags;
+    handle fence;
+};
+
+safe_union Brightness {
+    float level;
+    Status status;
+};
+
+typedef bitfield<Flash> FlashBits;

@@ -5,8 +5,10 @@
       "camelcase": "AndroidProp",
       "title": "Android Properties",
       "scope": "source.android_prop",
-      "file-types": ["prop"],
-      "highlights": "queries/highlights.scm"
+      "file-types": [
+        "prop"
+      ],
+      "highlights": "../../extensions/android-properties/languages/android-properties/highlights.scm"
     }
   ],
   "metadata": {

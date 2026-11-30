@@ -1,0 +1,12 @@
+name = "Android Init"
+grammar = "android_init"
+path_suffixes = ["rc"]
+line_comments = ["# "]
+tab_size = 4
+# Lines after a section header are indented; a new section header is dedented.
+increase_indent_pattern = "^\\s*(on|service|subsystem|driver)\\s.*$"
+decrease_indent_pattern = "^\\s*(on|service|subsystem|driver|import)\\s"
+brackets = [
+    { start = "\"", end = "\"", close = true, newline = false, not_in = ["string", "comment"] },
+    { start = "{", end = "}", close = true, newline = false, not_in = ["string", "comment"] },
+]

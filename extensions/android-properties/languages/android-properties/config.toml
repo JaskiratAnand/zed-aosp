@@ -1,0 +1,4 @@
+name = "Android Properties"
+grammar = "android_prop"
+path_suffixes = ["prop", "prop.default"]
+line_comments = ["# "]

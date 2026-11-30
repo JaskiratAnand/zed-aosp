@@ -1,12 +1,15 @@
 /**
- * @file Android system property files (build.prop, default.prop, *.prop)
+ * @file Android system property files (build.prop, prop.default, *.prop)
  * @license MIT
  *
  * Mirrors the format accepted by init's property loader:
- *   # comment             (only at the start of a line)
- *   import /path/to/file  (load another property file)
- *   key=value             (whitespace around key and value is trimmed)
- *   key?=value            (optional: only set if not already defined)
+ *   # comment                     (only at the start of a line)
+ *   import /path/to/file [filter] (load another file, optionally only the
+ *                                  keys matching filter, e.g. ro.vendor.*)
+ *   key=value                     (whitespace around key and value is trimmed)
+ * plus the build-time form used in source trees:
+ *   key?=value                    (optional default; resolved by the build
+ *                                  before init reads the file)
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -28,9 +31,16 @@ module.exports = grammar({
 
     comment: (_) => token(seq('#', /[^\n]*/)),
 
-    import_statement: ($) => seq('import', field('path', $.path)),
+    // init only treats `import` followed by whitespace as an import, so the
+    // keyword token includes the whitespace; `import=1` is a property.
+    import_statement: ($) =>
+      seq(
+        alias(token(seq('import', /[ \t]+/)), 'import'),
+        field('path', $.path),
+        optional(field('filter', alias($.path, $.filter))),
+      ),
 
-    path: (_) => /[^\s]+/,
+    path: (_) => /\S+/,
 
     property: ($) =>
       seq(

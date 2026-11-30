@@ -3,6 +3,16 @@
     "type": "import_statement",
     "named": true,
     "fields": {
+      "filter": {
+        "multiple": false,
+        "required": false,
+        "types": [
+          {
+            "type": "filter",
+            "named": true
+          }
+        ]
+      },
       "path": {
         "multiple": false,
         "required": true,
@@ -89,6 +99,10 @@
   },
   {
     "type": "comment",
+    "named": true
+  },
+  {
+    "type": "filter",
     "named": true
   },
   {

@@ -1,0 +1,40 @@
+// Example Soong module definitions.
+package {
+    default_applicable_licenses: ["Android-Apache-2.0"],
+}
+
+common_cflags = [
+    "-Wall",
+    "-Werror",
+]
+
+cc_library_shared {
+    name: "libexample",
+    srcs: [
+        "example.cpp",
+        "util/*.cpp",
+    ],
+    cflags: common_cflags + ["-DEXAMPLE=1"],
+    shared_libs: ["liblog", "libutils"],
+    vendor_available: true,
+    min_sdk_version: "29",
+    target: {
+        android: {
+            static_libs: ["libbase"],
+        },
+    },
+    enabled: select(soong_config_variable("example", "feature"), {
+        "on": true,
+        any @ value: false,
+        default: unset,
+    }),
+    sdk_version: `current`,
+}
+
+android_app {
+    name: "ExampleApp",
+    srcs: ["src/**/*.kt"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+}

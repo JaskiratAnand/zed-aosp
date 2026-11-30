@@ -5,10 +5,14 @@
  * See https://android.googlesource.com/platform/system/core/+/main/init/README.md
  *
  * The language is line oriented: a file is a list of sections (`on`,
- * `service`, `import`, plus `subsystem` for ueventd.rc), and every line that
- * does not start a new section belongs to the section above it. Tokens are
- * separated by whitespace, `"..."` quotes a token, `\` escapes a character
- * and a trailing `\` continues the line. `${prop}` expands a system property.
+ * `service`, `import`, plus `subsystem` and `driver` for ueventd.rc), and
+ * every line that does not start a new section belongs to the section above
+ * it, except ueventd.rc's device permission lines (`/dev/...`, `/sys/...`),
+ * which end the current section. Tokens are
+ * separated by whitespace and `${prop}` expands a system property. Outside
+ * quotes `\` escapes a character and a trailing `\` continues the line;
+ * inside `"..."` everything is literal. Unlike init, a quoted string may not
+ * span lines here, so an unclosed quote only affects its own line.
  */
 
 /// <reference types="tree-sitter-cli/dsl" />
@@ -25,14 +29,6 @@ module.exports = grammar({
 
   extras: ($) => [/[ \t\f\r]/, $.line_continuation, $.comment],
 
-  externals: ($) => [
-    // Zero-width token matched at the end of the file, so the last line does
-    // not need a trailing newline.
-    $._eof,
-    // Never produced; marks that the parser is recovering from an error.
-    $._error_sentinel,
-  ],
-
   rules: {
     source_file: ($) => repeat($._item),
 
@@ -43,14 +39,14 @@ module.exports = grammar({
         $.action,
         $.service,
         $.subsystem,
-        // Free-standing lines, e.g. device permissions in ueventd.rc:
-        //   /dev/null 0666 root root
+        $.permission,
+        // Lenient fallback for any other free-standing line.
         $.command,
       ),
 
     // import /init.${ro.hardware}.rc
     import_statement: ($) =>
-      seq('import', field('path', $.argument), $._line_end),
+      seq('import', field('path', $.argument), $._newline),
 
     // on property:sys.boot_completed=1 && property:ro.debuggable=1
     //     setprop foo bar
@@ -59,14 +55,14 @@ module.exports = grammar({
         seq(
           'on',
           field('triggers', $.trigger_list),
-          $._line_end,
+          $._newline,
           repeat(choice(field('command', $.command), $._newline)),
         ),
       ),
 
     trigger_list: ($) => seq($._trigger, repeat(seq('&&', $._trigger))),
 
-    _trigger: ($) => choice($.event_trigger, $.property_trigger),
+    _trigger: ($) => choice($.event_trigger, $.property_trigger, $.string),
 
     // early-init, boot, post-fs-data, ...
     event_trigger: (_) => /[A-Za-z0-9_][A-Za-z0-9_.\-]*/,
@@ -77,8 +73,15 @@ module.exports = grammar({
         'property:',
         field('name', alias(token.immediate(/[^\s=]+/), $.property_name)),
         token.immediate('='),
-        optional(
-          field('value', alias(token.immediate(/\S+/), $.property_value)),
+        optional(field('value', $.property_value)),
+      ),
+
+    // 1, *, "two words", foo"bar"
+    property_value: ($) =>
+      repeat1(
+        choice(
+          token.immediate(/([^\s"\\]|\\[^\r\n])+/),
+          alias($._immediate_string, $.string),
         ),
       ),
 
@@ -95,29 +98,43 @@ module.exports = grammar({
               repeat(field('argument', $.argument)),
             ),
           ),
-          $._line_end,
+          $._newline,
           repeat(choice(field('option', $.option), $._newline)),
         ),
       ),
 
-    // subsystem adf            (ueventd.rc)
-    //     devname uevent_devname
+    // subsystem adf            (ueventd.rc; `driver` sections use the same
+    //     devname uevent_devname   options)
     subsystem: ($) =>
       prec.right(
         seq(
-          'subsystem',
+          choice('subsystem', 'driver'),
           field('name', $.argument),
-          $._line_end,
+          $._newline,
           repeat(choice(field('option', $.option), $._newline)),
         ),
       ),
+
+    // ueventd.rc device permissions:
+    //   /dev/null 0666 root root
+    //   /sys/devices/virtual/input/input*   enable  0660  root  input
+    permission: ($) =>
+      seq(
+        field('path', alias($._permission_path, $.path)),
+        repeat(field('argument', $.argument)),
+        $._newline,
+      ),
+
+    // A word starting with `/` at the start of a line. Higher precedence than
+    // `word`, so that it ends a preceding `subsystem` section.
+    _permission_path: (_) => token(prec(1, seq('/', repeat(WORD_CHAR)))),
 
     // A command inside an `on` section, or a free-standing line.
     command: ($) =>
       seq(
         field('name', alias($.word, $.command_name)),
         repeat(field('argument', $.argument)),
-        $._line_end,
+        $._newline,
       ),
 
     // An option inside a `service` or `subsystem` section.
@@ -125,7 +142,7 @@ module.exports = grammar({
       seq(
         field('name', alias($.word, $.option_name)),
         repeat(field('argument', $.argument)),
-        $._line_end,
+        $._newline,
       ),
 
     // A single whitespace-separated token, which may be made of several
@@ -152,14 +169,13 @@ module.exports = grammar({
     string: ($) => quotedString($, '"'),
     _immediate_string: ($) => quotedString($, token.immediate('"')),
 
-    escape_sequence: (_) => token.immediate(/\\[^\r\n]/),
-
     line_continuation: (_) => token(seq('\\', /\r?\n/)),
 
     comment: (_) => token(seq('#', /[^\n]*/)),
 
-    _line_end: ($) => choice($._newline, $._eof),
-
+    // Every line ends with a newline. When the last line of a file has none,
+    // tree-sitter recovers by inserting a missing newline, which does not
+    // affect highlighting.
     _newline: (_) => /\n/,
   },
 });
@@ -193,9 +209,8 @@ function quotedString($, open) {
     open,
     repeat(
       choice(
-        token.immediate(prec(1, /[^"\\$\n]+/)),
+        token.immediate(prec(1, /[^"$\n]+/)),
         token.immediate(/\$[^{"\n]?/),
-        $.escape_sequence,
         alias($._immediate_expansion, $.expansion),
       ),
     ),
